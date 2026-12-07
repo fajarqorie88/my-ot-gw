@@ -183,7 +183,7 @@ function set(){const s=S.set;
  +svCard()+'<button class="btn b2 lo" style="margin-bottom:10px" onclick="out()">Logout</button>'
  +'<div class="lb" style="text-align:center;padding:4px 10px">Data tersimpan di akunmu dan disinkronkan ke server. Hitungan memakai PP 35/2021 sebagai estimasi, slip gaji perusahaan yang berlaku.</div>'}
 const SB_URL='https://opudagudwcsygmgswvil.supabase.co',SB_KEY='sb_publishable_Vy1hvwZDRHhQ6OA_x2AK4Q_L9Clz25Z';
-let sb=null,user=null,st=null,pend=0,lastAct=Date.now(),auth={mode:'in',em:'',msg:'',err:'',busy:false,ready:false,imp:false};
+let sb=null,user=null,st=null,pend=0,lastAct=Date.now(),auth={mode:'in',em:'',msg:'',err:'',busy:false,ready:false,imp:false,rec:false};
 try{sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){}
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const lg=()=>{const o=rd(K);return o&&(Object.keys(o.log).length||o.libur.length||o.set.pokok||o.set.tunj)?o:null};
@@ -233,14 +233,40 @@ async function out(idle){popX();cl={ah:0,kl:0};const id=user&&user.id;await flus
  try{localStorage.removeItem(K+':'+id)}catch(e){}S=fresh();user=null;tab='home';auth.imp=false;auth.ready=true;auth.err='';auth.msg=idle===true?'Sesi berakhir karena tidak aktif 10 menit. Silakan masuk lagi.':'';render()}
 const EYE='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',EYEX='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg>';
 function togPw(b){const i=$('#a_p'),s=i.type=='password';i.type=s?'text':'password';b.setAttribute('aria-pressed',s);b.setAttribute('aria-label',s?'Sembunyikan password':'Tampilkan password');b.innerHTML=s?EYEX:EYE}
-function login(){const up=auth.mode=='up',ip='width:100%;margin-bottom:8px;text-align:left';
+function login(){if(auth.mode=='fg')return fgForm();const up=auth.mode=='up',ip='width:100%;margin-bottom:8px;text-align:left';
  return '<div class="c" style="margin:10vh auto 0;max-width:400px;padding:18px 14px"><div style="display:flex;justify-content:center;margin-bottom:6px">'+LOGO(56)+'</div><h2 style="text-align:center;font-size:22px">My OT</h2><div class="lb" style="text-align:center;margin:2px 0 12px">'+(up?'Buat akun baru':'Masuk ke akunmu')+'</div>'
  +'<div class="sg" style="margin:0 0 12px"><button class="'+(up?'':'on')+'" onclick="am(\'in\')">Masuk</button><button class="'+(up?'on':'')+'" onclick="am(\'up\')">Daftar</button></div>'
  +'<input type="email" id="a_e" placeholder="Email" autocomplete="email" value="'+esc(auth.em)+'" style="'+ip+'">'
  +'<div style="position:relative;margin-bottom:8px"><input type="password" id="a_p" placeholder="Password'+(up?' (min. 6 karakter)':'')+'" autocomplete="'+(up?'new-password':'current-password')+'" onkeydown="if(event.key==\'Enter\')sa()" style="width:100%;text-align:left;padding-right:44px"><button type="button" class="eye" onclick="togPw(this)" aria-label="Tampilkan password" aria-pressed="false">'+EYE+'</button></div>'
+ +(up?'':'<div style="text-align:right;margin:-2px 0 10px"><a href="#" onclick="am(\'fg\');return false" style="font-size:13px;color:var(--ac);text-decoration:none">Lupa password?</a></div>')
  +(auth.err?'<div class="er" style="margin:0 0 8px">'+esc(auth.err)+'</div>':'')
  +(auth.msg?'<div class="tg ok" style="display:block;border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:13px;font-weight:400">'+esc(auth.msg)+'</div>':'')
  +'<button class="btn'+(auth.busy?' off':'')+'" '+(auth.busy?'disabled':'onclick="sa()"')+'>'+(auth.busy?'Memproses...':up?'Daftar':'Masuk')+'</button></div>'}
+const msgB=()=>(auth.err?'<div class="er" style="margin:0 0 8px">'+esc(auth.err)+'</div>':'')+(auth.msg?'<div class="tg ok" style="display:block;border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:13px;font-weight:400">'+esc(auth.msg)+'</div>':'');
+function fgForm(){return '<div class="c" style="margin:10vh auto 0;max-width:400px;padding:18px 14px"><div style="display:flex;justify-content:center;margin-bottom:6px">'+LOGO(56)+'</div><h2 style="text-align:center;font-size:22px">Lupa password</h2><div class="lb" style="text-align:center;margin:2px 0 12px">Masukkan email akunmu. Kami kirim link untuk membuat password baru.</div>'
+ +'<input type="email" id="a_e" placeholder="Email" autocomplete="email" value="'+esc(auth.em)+'" onkeydown="if(event.key==\'Enter\')fgSend()" style="width:100%;margin-bottom:8px;text-align:left">'
+ +msgB()+'<button class="btn'+(auth.busy?' off':'')+'" '+(auth.busy?'disabled':'onclick="fgSend()"')+'>'+(auth.busy?'Mengirim...':'Kirim link reset')+'</button>'
+ +'<button class="btn b2" style="margin-top:8px" onclick="am(\'in\')">Kembali ke Masuk</button></div>'}
+async function fgSend(){if(!sb){auth.err='Tidak bisa terhubung ke server.';return render()}
+ const e=($('#a_e').value||'').trim();auth.em=e;auth.err=auth.msg='';
+ if(!/^\S+@\S+\.\S+$/.test(e)){auth.err='Isi email yang valid dulu.';return render()}
+ auth.busy=true;render();
+ try{const r=await sb.auth.resetPasswordForEmail(e,{redirectTo:location.origin+location.pathname});if(r.error)throw r.error;
+  auth.msg='Kalau email terdaftar, link reset sudah dikirim. Cek inbox atau folder spam.'}
+ catch(x){auth.err=em(x)}
+ auth.busy=false;render()}
+function rsForm(){return '<div class="c" style="margin:10vh auto 0;max-width:400px;padding:18px 14px"><div style="display:flex;justify-content:center;margin-bottom:6px">'+LOGO(56)+'</div><h2 style="text-align:center;font-size:22px">Password baru</h2><div class="lb" style="text-align:center;margin:2px 0 12px">Buat password baru untuk akunmu.</div>'
+ +'<input type="password" id="r_p" placeholder="Password baru (min. 6 karakter)" autocomplete="new-password" style="width:100%;margin-bottom:8px;text-align:left">'
+ +'<input type="password" id="r_p2" placeholder="Ulangi password baru" autocomplete="new-password" onkeydown="if(event.key==\'Enter\')rsSave()" style="width:100%;margin-bottom:8px;text-align:left">'
+ +msgB()+'<button class="btn'+(auth.busy?' off':'')+'" '+(auth.busy?'disabled':'onclick="rsSave()"')+'>'+(auth.busy?'Menyimpan...':'Simpan password')+'</button></div>'}
+async function rsSave(){const p=$('#r_p').value,p2=$('#r_p2').value;auth.err=auth.msg='';
+ if(p.length<6){auth.err='Password minimal 6 karakter.';return render()}
+ if(p!=p2){auth.err='Password dan ulangannya tidak sama.';return render()}
+ auth.busy=true;render();
+ try{const r=await sb.auth.updateUser({password:p});if(r.error)throw r.error;
+  auth.rec=false;try{history.replaceState(null,'',location.pathname)}catch(e){}note('Password berhasil diubah.')}
+ catch(x){auth.err=em(x)}
+ auth.busy=false;render()}
 const HN=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
 const LOGO=s=>'<svg width="'+s+'" height="'+s+'" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg'+s+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#a855f7"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg'+s+')"/><circle cx="16" cy="16" r="8.5" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M16 11.5V16l3.2 2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 5.5v4M23 7.5h4" stroke="#fde68a" stroke-width="1.8" stroke-linecap="round"/></svg>';
 function hariCard(){const h=S.set.hari||{},ks=Object.keys(h).sort((a,b)=>(+a||7)-(+b||7)),av=[1,2,3,4,5,6,0].filter(d=>!(d in h));
@@ -306,10 +332,10 @@ function thpList(pf,p){const hr=Object.keys(S.log).filter(k=>k.startsWith(pf)&&!
  itemsOf('ded',pf).forEach(d=>dd+=R(d.nama,itLbl(d),'- '+rp(itemAmt(d,p.t.r,p.g))));
  return SH('Earnings',rp(p.g+p.th+p.t.r+p.ti),'e')+(shc.e?'':e)+SH('Deductions','- '+rp(p.td),'d')+(shc.d?'':(dd||'<div class="lb" style="padding:6px 0">Belum ada potongan bulan ini.</div>'))}
 function hkm(pf){let reg=0,hot=0;for(const k in S.log)if(k.startsWith(pf)){const r=S.log[k];if(lv(r))continue;if(r.st=='HOT')hot++;else reg++}return{reg,hot,t:reg+hot}}
-function render(){const v=!auth.ready?'<div class="c" style="text-align:center;margin-top:20vh;color:var(--mu)">Memuat...</div>':!user?login():(auth.imp?impCard():'')+(tab=='home'?home():tab=='rekap'?rekap():set());
- $('#v').innerHTML=v;ctr();document.body.classList.toggle('in',!!(user&&auth.ready));$('#v').className=tab=='home'?'':'nar';const hdr=$('#hd');hdr.style.display=user&&auth.ready?'':'none';if(!hdr.firstChild)hdr.innerHTML=LOGO(32)+'<span>My OT</span>';document.querySelector('nav').style.display=user&&auth.ready?'':'none';
+function render(){const v=auth.rec&&user?rsForm():!auth.ready?'<div class="c" style="text-align:center;margin-top:20vh;color:var(--mu)">Memuat...</div>':!user?login():(auth.imp?impCard():'')+(tab=='home'?home():tab=='rekap'?rekap():set());
+ $('#v').innerHTML=v;ctr();document.body.classList.toggle('in',!!(user&&auth.ready&&!auth.rec));$('#v').className=tab=='home'?'':'nar';const hdr=$('#hd');hdr.style.display=user&&auth.ready&&!auth.rec?'':'none';if(!hdr.firstChild)hdr.innerHTML=LOGO(32)+'<span>My OT</span>';document.querySelector('nav').style.display=user&&auth.ready&&!auth.rec?'':'none';
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==tab))}
-if(sb)sb.auth.onAuthStateChange((e,s)=>{const u=s&&s.user||null;if(e!='INITIAL_SESSION'&&(u&&u.id)==(user&&user.id))return;user=u;
+if(sb)sb.auth.onAuthStateChange((e,s)=>{const u=s&&s.user||null;if(e=='PASSWORD_RECOVERY'){auth.rec=true;auth.ready=true}if(e=='SIGNED_OUT')auth.rec=false;if(e!='INITIAL_SESSION'&&(u&&u.id)==(user&&user.id))return;user=u;
  if(u)S=rd(K+':'+u.id)||fresh();
  setTimeout(()=>{if(u)pull();else{auth.ready=true;render()}},0)});else auth.ready=true;
 const d2s=k=>k.slice(8,10)+'/'+k.slice(5,7)+'/'+k.slice(0,4);
