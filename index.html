@@ -123,14 +123,14 @@ function calc(k,r,now){const hot=!!r&&r.st=='HOT',off=isOff(k)||hot;let m;if(lv(
 function cal(k){const n=new Date();return calc(k,S.log[k]||{},ymd(n)==k?n.getHours()*60+n.getMinutes():null)}
 function sum(pf){let m=0,r=0,u=0;for(const k in S.log)if(k.startsWith(pf)){const c=cal(k);m+=c.m;r+=c.rp;u+=c.tul||0}return{m,r,u}}
 function weekMin(n){const d=new Date(n);d.setDate(d.getDate()-(d.getDay()+6)%7);let m=0;for(let i=0;i<7;i++){m+=cal(ymd(d)).m;d.setDate(d.getDate()+1)}return m}
-function act(){const n=new Date(),k=ymd(n),r=S.log[k];if(!r){tmPop();return}if(!r.out)r.out=hm(n);save();pushAtt(k);render()}
+function act(){const n=new Date(),k=ymd(n),r=S.log[k];if(!r){tmPop();return}if(!r.out&&!lv(r))tmPop(1)}
 function go(t){tab=t;ed=null;if(sv.st=='ok'||sv.st=='err')sv.st='idle';scrollTo(0,0);render()}
-let hmo=new Date(),sx=0,sY=0,sT=0;
+let hmo=new Date(new Date().getFullYear(),new Date().getMonth()+1,1),sx=0,sY=0,sT=0;
 function thp(pf){const t=sum(pf),g=gajiT(),hr=Object.keys(S.log).filter(k=>k.startsWith(pf)&&!lv(S.log[k])).length,th=perHr()*hr,ti=sumI('ins',pf,t.r,g),td=sumI('ded',pf,t.r,g);return{t,g,th,ti,td,net:g+th+t.r+ti-td}}
 function hmv(d){hmo=new Date(hmo.getFullYear(),hmo.getMonth()+d,1);render()}
 function sw(e){const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sY;if(Math.abs(dx)>=80&&Math.abs(dx)>=Math.abs(dy)*2&&Date.now()-sT<600)hmv(dx>0?-1:1)}
-function thpCard(){const pf=hmo.getFullYear()+'-'+pad(hmo.getMonth()+1),p=thp(pf),y=hmo.getFullYear()!=new Date().getFullYear(),ttl='THP Estimation '+hmo.toLocaleDateString('id-ID',{month:'long'})+(y?' '+hmo.getFullYear():'');
- return '<div class="c" style="touch-action:pan-y" ontouchstart="sx=event.touches[0].clientX;sY=event.touches[0].clientY;sT=Date.now()" ontouchend="sw(event)">'+hd(ttl,3,'th').replace('<i></i>','<span class="nv"><button type="button" onclick="event.stopPropagation();hmv(-1)" aria-label="Bulan sebelumnya">&#8249;</button><button type="button" onclick="event.stopPropagation();hmv(1)" aria-label="Bulan berikutnya">&#8250;</button></span>')+'<div class="lb">Estimasi gaji bersih bulan ini</div><div class="big">'+rp(p.net)+'</div>'+thpList(pf,p)+'</div>'}
+function thpCard(){const pm=new Date(hmo.getFullYear(),hmo.getMonth()-1,1),pf=pm.getFullYear()+'-'+pad(pm.getMonth()+1),p=thp(pf),y=hmo.getFullYear()!=new Date().getFullYear(),ttl='THP Estimation '+hmo.toLocaleDateString('id-ID',{month:'long'})+(y?' '+hmo.getFullYear():'');
+ return '<div class="c" style="touch-action:pan-y" ontouchstart="sx=event.touches[0].clientX;sY=event.touches[0].clientY;sT=Date.now()" ontouchend="sw(event)">'+hd(ttl,3,'th').replace('<i></i>','<span class="nv"><button type="button" onclick="event.stopPropagation();hmv(-1)" aria-label="Bulan sebelumnya">&#8249;</button><button type="button" onclick="event.stopPropagation();hmv(1)" aria-label="Bulan berikutnya">&#8250;</button></span>')+'<div class="lb">Estimasi gaji bersih · lembur &amp; tunjangan '+pm.toLocaleDateString('id-ID',{month:'long',year:'numeric'})+'</div><div class="big">'+rp(p.net)+'</div>'+thpList(pf,p)+'</div>'}
 function home(){const n=new Date(),k=ymd(n),r=S.log[k]||{},c=r.in?cal(k):{m:0,rp:0,off:isOff(k)},ms=sum(k.slice(0,7)),hk=hkm(k.slice(0,7)),wk=weekMin(n),run=r.in&&!r.out&&!lv(r),done=r.in&&(r.out||lv(r));
  const st=lv(r)?[r.st,'am']:run?['Sedang bekerja','ok']:done?['Sudah pulang','bl']:['Belum absen','am'];
  const btn=done?'<div class="btn off">Selesai untuk hari ini</div>':'<button class="btn" onclick="act()">'+(run?'Absen pulang':'Absen masuk')+'</button>';
@@ -317,7 +317,7 @@ let edE=false,edSv=0,edK=null;
 function edOn(){edE=true;edSv=0;render()}
 function edCancel(){if(edE&&ed&&!ed.nw&&S.log[ed.k])edE=false;else{ed=null;edE=false}edSv=0;render()}
 function edBtns(lk){const ex=ed&&!ed.nw&&S.log[ed.k],sm='flex:1;min-width:0;padding:12px 6px;font-size:14px',
- bt=edSv=='load'?'<button class="btn sv" style="flex:2;min-width:0" disabled><i class="spn"></i>Menyimpan...</button>':(edSv=='ok'||lk)?'<button class="btn sv" style="flex:2;min-width:0" disabled><svg class="ck'+(edSv=='ok'?' an':'')+'" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>'+(edSv=='ok'?'Terupdate ke server':'Tersimpan')+'</button>':'<button class="btn" style="flex:2;min-width:0" onclick="saveEd()">Simpan</button>';
+ bt=edSv=='load'?'<button class="btn sv" style="'+sm+'" disabled><i class="spn"></i>Menyimpan...</button>':(edSv=='ok'||lk)?'<button class="btn sv" style="'+sm+'" disabled><svg class="ck'+(edSv=='ok'?' an':'')+'" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>'+'Tersimpan'+'</button>':'<button class="btn" style="'+sm+'" onclick="saveEd()">Simpan</button>';
  return '<div style="display:flex;gap:8px;margin-top:10px">'+bt+(lk?'<button class="btn b2" style="'+sm+'" onclick="edOn()">Edit</button>':'')+'<button class="btn b2" style="'+sm+'" onclick="edCancel()">'+(lk?'Tutup':'Batal')+'</button>'+(ex?'<button class="btn b2" style="'+sm+';color:var(--rdt)" onclick="delEd()">Hapus</button>':'')+'</div>'}
 let shc={};
 function shT(k){shc[k]=!shc[k];render()}
@@ -376,10 +376,10 @@ document.addEventListener('input',e=>{const t=e.target;if(t.classList&&t.classLi
 document.addEventListener('change',e=>{const t=e.target;if(t.classList&&t.classList.contains('t24'))t.value=n24(t.value)},true);
 function fmtRp(el,f){const p=el.selectionStart||0,b=el.value.slice(0,p).replace(/\D/g,'').length,d=el.value.replace(/\D/g,'');el.value=d?(+d).toLocaleString('id-ID'):'';let i=0,n=0;while(i<el.value.length&&n<b){if(/\d/.test(el.value[i]))n++;i++}try{el.setSelectionRange(i,i)}catch(x){}sn(f,d)}
 function popX(){const o=$('#pop');if(o)o.remove()}
-function tmPop(){popX();const o=document.createElement('div');o.id='pop';o.className='pop';o.onclick=e=>{if(e.target==o)popX()};o.onkeydown=e=>{if(e.key=='Escape')popX()};
- o.innerHTML='<div class="pc" role="dialog" aria-modal="true" aria-label="Setel jam masuk"><b>Setel jam masuk</b><div class="lb" style="margin-top:2px">Format 24 jam, tanpa AM atau PM.</div><input type="text" class="t24" id="pop_t" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="HH:MM" value="'+hm(new Date())+'" onkeydown="if(event.key==\'Enter\')popOk()"><div id="pop_e" class="er"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn b2" style="flex:1" onclick="popX()">Batal</button><button class="btn" style="flex:1" onclick="popOk()">Simpan</button></div></div>';
+function tmPop(w){popX();const o=document.createElement('div');o.id='pop';o.className='pop';o.onclick=e=>{if(e.target==o)popX()};o.onkeydown=e=>{if(e.key=='Escape')popX()};
+ o.innerHTML='<div class="pc" role="dialog" aria-modal="true" aria-label="Setel jam '+(w?'pulang':'masuk')+'"><b>Setel jam '+(w?'pulang':'masuk')+'</b><div class="lb" style="margin-top:2px">Format 24 jam, tanpa AM atau PM.</div><input type="text" class="t24" id="pop_t" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="HH:MM" value="'+hm(new Date())+'" onkeydown="if(event.key==\'Enter\')popOk('+(w?1:0)+')"><div id="pop_e" class="er"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn b2" style="flex:1" onclick="popX()">Batal</button><button class="btn" style="flex:1" onclick="popOk('+(w?1:0)+')">Simpan</button></div></div>';
  document.body.appendChild(o);const i=$('#pop_t');i.focus();i.select()}
-function popOk(){const v=n24($('#pop_t').value);if(!v){$('#pop_e').textContent='Isi jam 24 jam, misalnya 07:15.';return}const k=ymd(new Date());S.log[k]={in:v};save();pushAtt(k);popX();render()}
+function popOk(w){const v=n24($('#pop_t').value);if(!v){$('#pop_e').textContent='Isi jam 24 jam, misalnya 07:15.';return}const k=ymd(new Date());if(w){if(!S.log[k]){popX();return}S.log[k].out=v}else S.log[k]={in:v};save();pushAtt(k);popX();render()}
 const IDLE_MS=10*60*1000;
 async function flush(){if(pend&&user){clearTimeout(st);pend=0;try{await sb.from('settings').upsert(setRow())}catch(e){}}}
 function idleChk(){if(user&&sb&&Date.now()-lastAct>=IDLE_MS)out(true)}
